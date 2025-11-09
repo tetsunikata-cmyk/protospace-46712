@@ -1,0 +1,102 @@
+<main class="main">
+  <div class="inner">
+    <div class="prototype__wrapper">
+
+      <!-- タイトル -->
+      <p class="prototype__hedding">
+        <%= @prototype.title %>
+      </p>
+
+      <!-- 投稿者 -->
+      <p>
+        <%= link_to "by #{@prototype.user.name}", "#", class: :prototype__user %>
+        <%# ※ user_path(@prototype.user) は user詳細が未実装なので仮置きにしてOK %>
+      </p>
+
+      <!-- 編集・削除ボタン（投稿者本人のみ） -->
+      <% if user_signed_in? && current_user.id == @prototype.user.id %>
+        <div class="prototype__manage">
+          <%= link_to "編集する", edit_prototype_path(@prototype), class: :prototype__btn %>
+          <%= link_to "削除する",  prototype_path(@prototype),
+                data: { turbo_method: :delete, turbo_confirm: "本当に削除しますか？" },
+                class: :prototype__btn %>
+        </div>
+      <% end %>
+
+      <!-- 画像 -->
+      <div class="prototype__image">
+        <% if @prototype.image.attached? %>
+          <%= image_tag @prototype.image, class: :prototype__img %>
+        <% end %>
+      </div>
+
+      <!-- 詳細情報 -->
+      <div class="prototype__detail">
+        <p class="detail__title">キャッチコピー</p>
+        <p class="detail__message"><%= @prototype.catch_copy %></p>
+      </div>
+
+      <div class="prototype__detail">
+        <p class="detail__title">コンセプト</p>
+        <p class="detail__message"><%= @prototype.concept %></p>
+      </div>
+
+      <!--コメント一覧ブロック -->
+      <div class="comments" style="margin-top: 30px;">
+        <h3>コメント一覧</h3>
+
+        <% if @comments.present? %>
+          <ul>
+            <% @comments.each do |comment| %>
+              <li>
+                <strong><%= link_to comment.user.name, user_path(comment.user) %>:</strong>
+                <%= comment.text %>
+                <span style="color:#888; font-size:12px;">（<%= l comment.created_at, format: :short %>）</span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p>コメントはまだありません。</p>
+        <% end %>
+      </div>
+
+
+      <!-- ログインしているときだけフォーム表示 -->
+      <% if user_signed_in? %>
+
+        <!-- validationエラー表示 -->
+        <% if @comment.errors.any? %>
+          <div class="errors">
+            <ul>
+              <% @comment.errors.full_messages.each do |msg| %>
+                <li><%= msg %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <!-- コメント投稿フォーム -->
+        <%= form_with model: @comment, url: comments_path, local: true do |f| %>
+
+          <!--  prototype_id を送信する hidden_field（ネストしていないため必要） -->
+          <%= f.hidden_field :prototype_id, value: @prototype.id %>
+
+          <div class="field">
+            <%= f.label :text, "コメント" %><br>
+            <%= f.text_area :text, class: :form__text, rows: 4 %>
+          </div>
+
+          <div class="actions">
+            <%= f.submit "コメントする", class: :form__btn %>
+          </div>
+
+        <% end %>
+
+      <% else %>
+        <!--  ログインしていないユーザーへの注意書き -->
+        <p style="margin-top: 20px;">※ コメントするにはログインしてください。</p>
+      <% end %>
+
+    </div>
+  </div>
+</main>
