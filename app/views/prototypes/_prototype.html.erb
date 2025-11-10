@@ -1,22 +1,21 @@
 <div class="card">
-  <!-- 画像クリックで詳細へ（image_tagはブロック内に置く） -->
   <%= link_to prototype_path(prototype) do %>
     <% if prototype.image.attached? %>
-      <%= image_tag prototype.image, class: :card__img %>
+      <%= image_tag prototype.image, class: "card__img" %>
     <% end %>
   <% end %>
 
   <div class="card__body">
-    <!-- タイトルも詳細へのリンク -->
-    <%= link_to prototype.title, prototype_path(prototype), class: :card__title %>
+
+    <!-- タイトル（CSSの仕様通り link_to に classを付ける） -->
+    <%= link_to prototype.title, prototype_path(prototype), class: "card__title" %>
 
     <p class="card__summary">
       <%= prototype.catch_copy %>
     </p>
 
-    <!-- 投稿者リンク（ユーザー詳細未実装なら "#" に） -->
-    <%= link_to "by #{prototype.user.name}", user_path(prototype.user), class: :card__user %>
-    <%# 未実装なら ↓ に置き換え
-    <%#= link_to "by #{prototype.user.name}", "#", class: :card__user %>
+    <!-- 投稿者（pタグ不要、CSS側が link に適用される前提） -->
+    <%= link_to "by #{prototype.user.name}", user_path(prototype.user), class: "card__user" %>
+
   </div>
 </div>
